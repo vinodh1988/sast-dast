@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitLab Pages Security Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">GitLab Pages + DAST + SAST</p>
+        <h1>Simple JavaScript project with security scanning built in.</h1>
+        <p>
+          This static app is intentionally small: one page, one script, one build
+          step, and a pipeline ready for GitLab Pages deployment.
+        </p>
+      </section>
+
+      <section class="panel" aria-labelledby="checklist-title">
+        <h2 id="checklist-title">Pipeline Checklist</h2>
+        <ul id="checklist" class="checklist"></ul>
+      </section>
+    </main>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

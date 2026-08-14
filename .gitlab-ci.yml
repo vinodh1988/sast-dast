@@ -1,0 +1,61 @@
+﻿stages:
+  - test
+  - build
+  - deploy
+  - dast
+
+variables:
+  NODE_VERSION: "22"
+
+build:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
+
+sast:
+  stage: test
+  image: semgrep/semgrep:latest
+  script:
+    - semgrep scan --config auto --json --output semgrep-sast-report.json .
+  artifacts:
+    when: always
+    paths:
+      - semgrep-sast-report.json
+    expire_in: 1 week
+  allow_failure: true
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - build
+  script:
+    - echo "Publishing GitLab Pages from public/"
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+dast:
+  stage: dast
+  image: ghcr.io/zaproxy/zaproxy:stable
+  needs:
+    - pages
+  script:
+    - mkdir -p zap-report
+    - zap-baseline.py -t "$CI_PAGES_URL" -J zap-report/zap-dast-report.json -r zap-report/zap-dast-report.html || true
+  artifacts:
+    when: always
+    paths:
+      - zap-report/
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: true
